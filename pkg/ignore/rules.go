@@ -105,14 +105,14 @@ func (r *Rules) Ignore(path string, fi os.FileInfo) bool {
 			return false
 		}
 
-		// For negative rules, we need to capture and return non-matches,
-		// and continue for matches.
+		// For negative rules, if the file matches the pattern, it should NOT
+		// be ignored. If it doesn't match, continue to the next rule.
 		if p.negate {
 			if p.mustDir && !fi.IsDir() {
-				return true
+				continue
 			}
-			if !p.match(path, fi) {
-				return true
+			if p.match(path, fi) {
+				return false
 			}
 			continue
 		}
